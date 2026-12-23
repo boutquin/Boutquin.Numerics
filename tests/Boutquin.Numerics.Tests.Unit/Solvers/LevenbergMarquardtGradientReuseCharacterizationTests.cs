@@ -88,10 +88,13 @@ public sealed class LevenbergMarquardtGradientReuseCharacterizationTests
         _output.WriteLine($"fd: p=[{r.Parameters[0]:R},{r.Parameters[1]:R}] cost={r.FinalCost:R} it={r.Iterations} conv={r.Converged} reason={r.TerminationReason}");
 
         r.Converged.Should().BeTrue();
-        // With the complete MINPACK FTOL ratio gate, this point satisfies the
-        // independent analytic gradient criterion instead of the old two-clause FTOL.
-        AnalyticGradientInfinityNorm(xs, ys, r.Parameters).Should().BeLessThanOrEqualTo(1e-12);
-        r.TerminationReason.Should().Be(LmTerminationReason.GradientToleranceReached);
+        // The last digit of Math.Exp differs between operating systems, and with a differenced Jacobian that
+        // decides whether the gradient or the function tolerance is met first. Both are valid stops. The gradient
+        // is recomputed analytically here; a function-tolerance stop comes one step earlier, so its bound is wider.
+        r.TerminationReason.Should().BeOneOf(
+            LmTerminationReason.GradientToleranceReached, LmTerminationReason.FunctionToleranceReached);
+        var gradientBound = r.TerminationReason == LmTerminationReason.GradientToleranceReached ? 1e-12 : 1e-9;
+        AnalyticGradientInfinityNorm(xs, ys, r.Parameters).Should().BeLessThanOrEqualTo(gradientBound);
         // Independent 60-digit mpmath root of the two analytic normal equations
         // for these binary input samples; this is not a recorded solver output.
         r.Parameters[0].Should().BeApproximately(2.50013756101917086, 1e-10);

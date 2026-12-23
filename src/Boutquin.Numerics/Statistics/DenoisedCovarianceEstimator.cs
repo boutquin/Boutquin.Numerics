@@ -63,7 +63,7 @@ public sealed class DenoisedCovarianceEstimator<T> : ICovarianceEstimator<T>
     where T : IFloatingPoint<T>
 {
     private static readonly SampleCovarianceEstimator<T> s_sampleEstimator = new();
-    private static readonly T s_shrinkageIntensity = T.CreateChecked(0.1);
+    private static readonly T s_shrinkageIntensity = T.CreateChecked(0.1m);
 
     private readonly bool _applyLedoitWolfShrinkage;
 

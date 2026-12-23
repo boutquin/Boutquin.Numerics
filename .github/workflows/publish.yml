@@ -5,14 +5,28 @@ on:
     tags: ["v*"]
 
 permissions:
-  contents: write # Required for softprops/action-gh-release to create/update releases
+  contents: read
 
 jobs:
   publish:
     name: Publish NuGet packages
+    if: github.repository == 'boutquin/Boutquin.Numerics'
     runs-on: ubuntu-latest
+    environment: release # requires approval; also named in the nuget.org trusted-publishing policy
+    permissions:
+      contents: write # Required for softprops/action-gh-release to create/update releases
+      id-token: write
 
     steps:
+      - name: Accept 2.x tags only
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^v([0-9]+)\. ]] || { echo "::error::$GITHUB_REF_NAME is not a version tag"; exit 1; }
+          if (( BASH_REMATCH[1] != 2 )); then
+            echo "::error::This workflow publishes the 2.x line only"
+            exit 1
+          fi
+
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # Full history needed for MinVer
@@ -63,17 +77,29 @@ jobs:
             exit 1
           fi
 
+      # Trusted publishing: nuget.org exchanges this job's identity for a key that lasts one hour, so it
+      # is requested just before the upload. NUGET_USER is the nuget.org user name, not a key.
+      - name: NuGet login (OIDC to short-lived API key)
+        id: nuget-login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
       - name: Push to NuGet
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         run: |
           for pkg in $(find ./nupkg -name "*.nupkg" ! -name "*.snupkg"); do
-            dotnet nuget push "$pkg" --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
+            dotnet nuget push "$pkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
           done
 
       - name: Push symbol packages
         continue-on-error: true
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         run: |
           for pkg in $(find ./nupkg -name "*.snupkg"); do
-            dotnet nuget push "$pkg" --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
+            dotnet nuget push "$pkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
           done
 
       - name: Extract release notes for this tag

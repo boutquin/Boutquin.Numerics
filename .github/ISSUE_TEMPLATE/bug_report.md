@@ -29,7 +29,7 @@ What actually happened. Include error messages, stack traces, or the observed nu
 ## Environment
 
 - OS: [e.g., Windows 11, macOS 15, Ubuntu 24.04]
-- .NET version: [e.g., .NET 10.0]
+- .NET version: [e.g., .NET 11.0]
 - Package version: [e.g., 0.1.0]
 - Runtime identifier, if relevant: [e.g., osx-arm64, linux-x64]
 

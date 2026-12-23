@@ -363,7 +363,8 @@ public sealed class ArenaR1C1IntegrationRegressionTests
     [Fact]
     public void StressHarness_SyncsDirectoryAfterEntryChanges()
     {
-        var source = File.ReadAllText(RepositoryPath("tests", "Boutquin.Numerics.Tests.Unit", "Solvers", "NistStRD", "NistStRDStressHarness.cs"));
+        var source = File.ReadAllText(RepositoryPath("tests", "Boutquin.Numerics.Tests.Unit", "Solvers", "NistStRD", "NistStRDStressHarness.cs"))
+            .ReplaceLineEndings("\n");
         source.Should().Contain("RandomAccess.FlushToDisk(directoryHandle)",
             "file data flush alone does not persist the renamed directory entry");
         source.Should().Contain("File.Move(tempPath, path, overwrite: true);\n            SyncDirectory(Path.GetDirectoryName(path)!)",
@@ -388,7 +389,8 @@ public sealed class ArenaR1C1IntegrationRegressionTests
     [Fact]
     public void StressWorkflow_SyncsParentsOfNewHostAnomalyDirectories()
     {
-        var workflow = File.ReadAllText(RepositoryPath(".github", "workflows", "pr-verify.yml"));
+        var workflow = File.ReadAllText(RepositoryPath(".github", "workflows", "pr-verify.yml"))
+            .ReplaceLineEndings("\n");
 
         workflow.Should().Contain("mkdir -p \"$attempt_dir\"\n            sync \"$(dirname \"$OUT_ROOT\")\"\n            sync \"$OUT_ROOT\"",
             "the wrapper must persist both new directory entries before acknowledging host-anomaly evidence");

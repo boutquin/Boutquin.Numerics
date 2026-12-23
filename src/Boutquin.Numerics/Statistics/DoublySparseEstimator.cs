@@ -77,7 +77,7 @@ public sealed class DoublySparseEstimator<T> : ICovarianceEstimator<T>
     /// with the default 0.1 eigenvector threshold.
     /// </summary>
     public DoublySparseEstimator()
-        : this(T.CreateChecked(0.1))
+        : this(T.CreateChecked(0.1m))
     {
     }
 
@@ -90,7 +90,7 @@ public sealed class DoublySparseEstimator<T> : ICovarianceEstimator<T>
     /// </param>
     public DoublySparseEstimator(T? eigenvectorThreshold = null)
     {
-        var threshold = eigenvectorThreshold ?? T.CreateChecked(0.1);
+        var threshold = eigenvectorThreshold ?? T.CreateChecked(0.1m);
 
         if (!T.IsFinite(threshold) || threshold < T.Zero)
         {

@@ -34,15 +34,19 @@ public sealed class StressWorkflowTests
     public async Task CapturedLogic_OverridesExitCodeAndCannotBeRetried(
         int firstExit, int secondExit, int logicAttempt, int expectedExit, int expectedAttempts)
     {
-        // The workflow runs on Ubuntu; use Git Bash when exercising it on Windows.
-        var bash = OperatingSystem.IsWindows() ? "bash" : "/bin/bash";
+        // The workflow runs on Ubuntu; use Git Bash when exercising it on Windows. A bare "bash" there can
+        // start the Windows Subsystem for Linux instead.
+        var bash = OperatingSystem.IsWindows()
+            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Git", "bin", "bash.exe")
+            : "/bin/bash";
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (root is not null && !File.Exists(Path.Combine(root.FullName, "Boutquin.Numerics.slnx")))
         {
             root = root.Parent;
         }
         root.Should().NotBeNull();
-        var workflow = File.ReadAllText(Path.Combine(root!.FullName, ".github", "workflows", "pr-verify.yml"));
+        var workflow = File.ReadAllText(Path.Combine(root!.FullName, ".github", "workflows", "pr-verify.yml"))
+            .ReplaceLineEndings("\n");
         var step = workflow.Split("      - name: NIST/LM stress gate (reproduce-or-bound)\n", StringSplitOptions.None)[1];
         var block = step.Split("        run: |\n", StringSplitOptions.None)[1]
             .Split("\n      # always():", StringSplitOptions.None)[0];
@@ -52,7 +56,7 @@ public sealed class StressWorkflowTests
         try
         {
             var script = Path.Combine(directory, "gate.sh");
-            File.WriteAllText(script, """
+            File.WriteAllText(script, ("""
                 dotnet() {
                   if [ "$1" = test ]; then return 0; fi
                   count=0
@@ -68,7 +72,7 @@ public sealed class StressWorkflowTests
                 # GNU sync FILE is unavailable on macOS; persistence is tested separately.
                 sync() { return 0; }
 
-                """ + body);
+                """ + body).ReplaceLineEndings("\n"));
             var start = new ProcessStartInfo(bash)
             {
                 WorkingDirectory = directory,

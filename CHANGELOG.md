@@ -6,13 +6,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [2.1.0] — 2026-12-23
+
+No public API changes. Results on .NET 10 are the same as in 2.0.0. Use this version on .NET 11.
+
 ### Added
 
-- .NET 11 builds alongside .NET 10, with target-specific stable dependency versions and tests for both frameworks.
+- A .NET 11 build, alongside .NET 10. Both builds run the full test suite.
 
-## [2.0.0] — Unreleased
+### Changed
 
-Final-version candidate; publication is pending. This major version updates the generic-math API, numerical contracts and verification coverage.
+- On .NET 11, `ProbabilityOfBacktestOverfitting<decimal>` ranks strategies in exact arithmetic, so rounding no longer decides ties.
+- On .NET 11, `DeflatedSharpeRatio<T>` subtracts the threshold from the observed Sharpe ratio in `T` instead of in `double`.
+- Build with SDK 11.0.101 and SourceLink 11.0.101, and update the test tooling.
+- Publish to nuget.org with short-lived credentials (trusted publishing) in place of a stored API key.
+
+### Fixed
+
+- Keep the decimal defaults exact on .NET 11: the EWMA decay factor (0.94), the lower-tail-dependence quantiles (0.05, 0.10, 0.15 and 0.20), the shrinkage intensity of `DenoisedCovarianceEstimator` (0.1), the threshold of `DoublySparseEstimator` (0.1), and the step factor (0.05) and tolerance (1e-8) of `NelderMeadMinimizer`. .NET 11 changed `double`-to-`decimal` conversion, so 2.0.0 uses the nearest binary value there.
+
+## [2.0.0] — 2026-10-30
+
+This major version updates the generic-math API, numerical contracts and verification coverage.
 
 ### Changed
 

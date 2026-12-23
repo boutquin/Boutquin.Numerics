@@ -2,13 +2,15 @@
 
 ## Supported target frameworks
 
-Runtime libraries target both .NET 10 and .NET 11. Build with the .NET 11 SDK selected by `global.json`; install both runtimes to run the full test suite. Compiler tooling retains its .NET Standard target. The .NET 11 target uses the latest stable third-party dependencies verified on NuGet.org on November 14, 2026; target-specific pins preserve the .NET 10 dependency contract.
+The package targets .NET 10 and .NET 11 and has no runtime dependencies. To build the source, use the .NET 11 SDK selected by `global.json`; install both runtimes to run the full test suite.
+
+On .NET 11, converting a `double` to `decimal` keeps the binary value instead of rounding it to 15 significant digits. Write decimal inputs as decimal literals (`0.94m`), and use version 2.1.0 or later there: its own decimal defaults are exact on both runtimes.
 
 [![NuGet](https://img.shields.io/nuget/v/Boutquin.Numerics.svg)](https://www.nuget.org/packages/Boutquin.Numerics)
 [![License](https://img.shields.io/github/license/boutquin/Boutquin.Numerics)](https://github.com/boutquin/Boutquin.Numerics/blob/main/LICENSE.txt)
 [![Build](https://github.com/boutquin/Boutquin.Numerics/actions/workflows/pr-verify.yml/badge.svg)](https://github.com/boutquin/Boutquin.Numerics/actions/workflows/pr-verify.yml)
 
-A foundational numerical methods library for the Boutquin financial-software ecosystem. Pure math — zero domain dependencies — implementing root finders, distributions, interpolators, linear algebra, covariance estimators, statistics primitives, Monte Carlo bootstrap variants, quasi-random sequences, and deterministic random number generators. Built with .NET 10 and strict `TreatWarningsAsErrors`.
+A foundational numerical methods library for the Boutquin financial-software ecosystem. Pure math — zero domain dependencies — implementing root finders, distributions, interpolators, linear algebra, covariance estimators, statistics primitives, Monte Carlo bootstrap variants, quasi-random sequences, and deterministic random number generators. Built with modern .NET and strict `TreatWarningsAsErrors`.
 
 Every algorithm exposes a generic-math surface (`INumber<T>` / `IFloatingPoint<T>`). The caller — not the library — picks the working type. `BrentSolver<double>`, `CholeskyDecomposition<decimal>`, and `OrdinaryLeastSquares<decimal>` all instantiate the same shared implementation at the precision regime that fits the pipeline. Tier constraints are documented on every type and in [`docs/tier-constraints.md`](https://github.com/boutquin/Boutquin.Numerics/blob/main/docs/tier-constraints.md). Concrete-typed facades marked `BNU0001` (including `BrentSolver` and `CholeskyDecomposition`) are deprecated in 2.0.0 and scheduled for removal in v3.0; the migration guide lists the retained Monte Carlo/QMC conveniences. See [`docs/migration-to-generic-math.md`](https://github.com/boutquin/Boutquin.Numerics/blob/main/docs/migration-to-generic-math.md) for migration guidance, including v2 breaking changes beyond the facades.
 

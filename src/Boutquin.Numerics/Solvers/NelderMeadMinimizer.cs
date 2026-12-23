@@ -196,9 +196,9 @@ public static class NelderMeadMinimizer<T>
 
     private static readonly T s_half = T.CreateChecked(0.5);
     private static readonly T s_two = T.CreateChecked(2);
-    private static readonly T s_defaultTol = T.CreateChecked(1e-8);
+    private static readonly T s_defaultTol = T.CreateChecked(1e-8m);
     private static readonly T s_defaultFTol = T.Zero;
-    private static readonly T s_defaultInitialStepFactor = T.CreateChecked(0.05);
+    private static readonly T s_defaultInitialStepFactor = T.CreateChecked(0.05m);
     private static readonly T s_one = T.One;
     private static readonly T s_zero = T.Zero;
 
