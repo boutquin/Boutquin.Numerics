@@ -8,8 +8,40 @@ permissions:
   contents: read
 
 jobs:
+  # Nothing is published before the tests passed on Linux, macOS and Windows. Free here, because this repository is public.
+  three-systems:
+    name: Tests (${{ matrix.os }}, ${{ matrix.framework }})
+    if: github.repository == 'boutquin/Boutquin.Numerics'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        framework: [net10.0, net11.0]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # Full history needed for MinVer
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: dotnet restore
+        run: dotnet restore Boutquin.Numerics.slnx --locked-mode
+      - name: Build
+        run: dotnet build Boutquin.Numerics.slnx --configuration Release --no-restore
+      - name: Test
+        run: dotnet test Boutquin.Numerics.slnx --configuration Release --no-build --framework ${{ matrix.framework }}
+
   publish:
     name: Publish NuGet packages
+    needs: three-systems
     if: github.repository == 'boutquin/Boutquin.Numerics'
     runs-on: ubuntu-latest
     environment: release # requires approval; also named in the nuget.org trusted-publishing policy
